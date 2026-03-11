@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>The Salsa Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   RESET & VARS
+══════════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --red:#D63B2F;--orange:#E8711A;--yellow:#F2C12E;
+  --green:#2E7D4F;--teal:#1A7A6E;--navy:#1B2D4F;
+  --cream:#F5EDD6;--black:#111111;
+  --mono:'Space Mono',monospace;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{font-family:var(--mono);background:var(--cream);color:var(--black);overflow-x:hidden;cursor:none;-webkit-font-smoothing:antialiased;}
+
+/* ══ CURSOR (desktop only) ══ */
+.cursor{position:fixed;width:14px;height:14px;background:var(--red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:multiply;}
+.cursor-ring{position:fixed;width:40px;height:40px;border:2px solid var(--red);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.5;}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 24px;height:56px;display:flex;justify-content:space-between;align-items:center;background:var(--navy);border-bottom:3px solid var(--yellow);}
+.nav-logo{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--yellow);text-transform:uppercase;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{font-size:9px;letter-spacing:.18em;color:rgba(245,237,214,.5);text-decoration:none;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--yellow);}
+
+/* ══ REVEAL ══ */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal.visible{opacity:1;transform:none;}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.32s;}.d4{transition-delay:.45s;}
+
+/* ══ COLOR BAND ══ */
+.color-band{height:6px;display:flex;}
+.color-band span{flex:1;}
+
+/* ══ MARQUEE ══ */
+.marquee-wrap{background:var(--yellow);padding:14px 0;overflow:hidden;border-top:3px solid var(--black);border-bottom:3px solid var(--black);}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 16s linear infinite;}
+.marquee-text{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--black);padding-right:36px;}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ══ HERO — mobile first ══ */
+#hero{
+  min-height:100svh;
+  background:var(--navy);
+  display:flex;
+  flex-direction:column;
+  padding-top:56px;
+  position:relative;
+  overflow:hidden;
+}
+/* Diagonal slash — safe clip-path for mobile */
+#hero::after{
+  content:'';
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:40%;
+  background:var(--red);
+  clip-path:polygon(0 40%,100% 0%,100% 100%,0% 100%);
+  z-index:0;
+}
+.hero-left{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:48px 24px 24px;
+  flex:1;
+}
+.hero-right{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0 24px 32px;
+}
+.hero-eyebrow{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--yellow);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.hero-eyebrow span{display:block;width:28px;height:2px;background:var(--yellow);}
+.hero-title{font-size:clamp(44px,13vw,108px);font-weight:700;line-height:.9;letter-spacing:-.03em;color:var(--cream);margin-bottom:28px;}
+.hero-title em{font-style:italic;color:var(--yellow);display:block;}
+.hero-body{font-size:12px;line-height:1.9;color:rgba(245,237,214,.6);margin-bottom:32px;max-width:480px;}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--yellow);color:var(--black);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:14px 24px;text-decoration:none;cursor:pointer;transition:background .2s;}
+.hero-cta::after{content:'→';}
+.hero-cta:hover,.hero-cta:active{background:var(--cream);}
+.hero-scroll{display:none;}
+
+/* Bottle */
+.bottle-wrap{display:flex;flex-direction:row;align-items:center;gap:20px;}
+.bottle-svg-container{width:80px;flex-shrink:0;}
+.bottle-svg-container svg{width:100%;filter:drop-shadow(0 8px 24px rgba(0,0,0,.4));}
+.bottle-qmark{font-size:40px;font-weight:700;font-style:italic;color:rgba(242,193,46,.9);text-shadow:0 0 24px rgba(242,193,46,.4);animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.7;transform:scale(1);}50%{opacity:1;transform:scale(1.08);}}
+.bottle-caption{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,237,214,.35);line-height:1.8;}
+.bottle-caption strong{color:var(--yellow);display:block;font-size:10px;letter-spacing:.15em;}
+
+/* ══ SEC TAG ══ */
+.sec-tag{display:inline-block;font-size:9px;letter-spacing:.3em;text-transform:uppercase;border:2px solid var(--yellow);color:var(--yellow);padding:5px 14px;margin-bottom:28px;}
+
+/* ══ WHY ══ */
+#why{background:var(--green);padding:72px 24px;position:relative;overflow:hidden;}
+#why::before{content:'WHY';position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:clamp(80px,25vw,220px);font-weight:700;color:rgba(0,0,0,.06);letter-spacing:-.05em;pointer-events:none;}
+.why-title{font-size:clamp(30px,9vw,72px);font-weight:700;color:var(--cream);letter-spacing:-.02em;line-height:1;margin-bottom:28px;}
+.why-body{font-size:12px;line-height:1.9;color:rgba(245,237,214,.65);margin-bottom:56px;}
+.stats-row{display:grid;grid-template-columns:1fr;gap:3px;}
+.stat-box{background:rgba(0,0,0,.18);padding:28px 24px;border-top:4px solid transparent;transition:background .3s;}
+.stat-box:nth-child(1){border-top-color:var(--yellow);}
+.stat-box:nth-child(2){border-top-color:var(--red);}
+.stat-box:nth-child(3){border-top-color:var(--orange);}
+.stat-num{font-size:clamp(28px,9vw,52px);font-weight:700;color:var(--yellow);letter-spacing:-.02em;margin-bottom:10px;}
+.stat-label{font-size:10px;letter-spacing:.1em;color:rgba(245,237,214,.5);text-transform:uppercase;line-height:1.7;}
+
+/* ══ PRODUCT ══ */
+#product{background:var(--cream);padding:72px 24px;border-top:4px solid var(--black);}
+.product-title{font-size:clamp(36px,11vw,88px);font-weight:700;color:var(--black);letter-spacing:-.03em;line-height:.9;margin-bottom:10px;}
+.product-title em{color:var(--red);font-style:italic;}
+.product-sub{font-size:11px;color:rgba(17,17,17,.4);font-style:italic;margin-bottom:48px;letter-spacing:.04em;}
+.product-showcase{display:grid;grid-template-columns:1fr;gap:3px;margin-bottom:40px;}
+.sku-card{padding:40px 28px;position:relative;overflow:hidden;cursor:pointer;transition:transform .3s;}
+.sku-card:nth-child(1){background:var(--navy);}
+.sku-card:nth-child(2){background:var(--red);}
+.sku-bg-num{position:absolute;right:-8px;bottom:-16px;font-size:140px;font-weight:700;color:rgba(255,255,255,.05);letter-spacing:-.05em;pointer-events:none;user-select:none;}
+.sku-label{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:16px;}
+.sku-size{font-size:clamp(40px,11vw,88px);font-weight:700;color:var(--cream);letter-spacing:-.03em;line-height:1;margin-bottom:10px;}
+.sku-price{font-size:clamp(30px,8vw,64px);font-weight:700;color:var(--yellow);letter-spacing:-.02em;margin-bottom:20px;}
+.sku-desc{font-size:11px;line-height:1.8;color:rgba(255,255,255,.5);letter-spacing:.04em;}
+.sku-tag{display:inline-block;margin-top:24px;background:var(--yellow);color:var(--black);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:7px 16px;}
+.sku-card:nth-child(2) .sku-tag{background:var(--cream);}
+.product-note{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(17,17,17,.3);border-top:1px solid rgba(17,17,17,.1);padding-top:20px;}
+
+/* Ingredients */
+.ingredients-strip{background:var(--teal);padding:28px 24px;display:flex;align-items:flex-start;gap:16px;flex-direction:column;border-top:3px solid var(--black);border-bottom:3px solid var(--black);}
+.ing-label{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--yellow);white-space:nowrap;flex-shrink:0;}
+.ing-list{display:flex;gap:12px;flex-wrap:wrap;}
+.ing-item{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(245,237,214,.6);padding-bottom:2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;}
+.ing-item:hover,.ing-item:active{color:var(--yellow);border-bottom-color:var(--yellow);}
+
+/* ══ NUMBERS ══ */
+#numbers{background:#1a2035;padding:72px 24px;}
+.numbers-title{font-size:clamp(36px,11vw,88px);font-weight:700;color:var(--cream);letter-spacing:-.03em;line-height:.9;margin-bottom:10px;}
+.numbers-title em{color:var(--orange);font-style:italic;}
+.numbers-sub{font-size:11px;color:rgba(245,237,214,.3);font-style:italic;margin-bottom:56px;}
+.batch-wrap{display:grid;grid-template-columns:1fr;gap:3px;margin-bottom:56px;}
+.batch-card{padding:32px 24px;transition:transform .3s;}
+.batch-card.c8{background:#22304a;border-top:4px solid var(--teal);}
+.batch-card.c16{background:#2a2040;border-top:4px solid var(--orange);}
+.batch-sku{display:inline-block;margin-bottom:20px;font-size:9px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;padding:5px 12px;}
+.c8 .batch-sku{background:var(--teal);color:var(--cream);}
+.c16 .batch-sku{background:var(--orange);color:var(--black);}
+.batch-price-big{font-size:clamp(44px,12vw,64px);font-weight:700;letter-spacing:-.03em;color:var(--cream);line-height:1;margin-bottom:6px;}
+.batch-per{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(245,237,214,.28);margin-bottom:28px;}
+.batch-rows{list-style:none;border-top:1px solid rgba(255,255,255,.06);}
+.batch-rows li{display:flex;justify-content:space-between;padding:10px 0;font-size:10px;color:rgba(245,237,214,.38);border-bottom:1px solid rgba(255,255,255,.04);letter-spacing:.02em;}
+.batch-rows li .val{color:rgba(245,237,214,.65);}
+.batch-rows li.hl{color:var(--cream);font-weight:700;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin-top:4px;}
+.batch-rows li.hl .val{color:var(--yellow);font-size:13px;}
+
+/* Margin bars */
+.bar-wrap{margin-bottom:56px;}
+.bar-head{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--yellow);margin-bottom:24px;display:flex;align-items:center;gap:12px;}
+.bar-head::before{content:'';display:block;width:20px;height:2px;background:var(--yellow);}
+.bar-rows{display:flex;flex-direction:column;gap:14px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-lbl{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:rgba(245,237,214,.35);width:110px;flex-shrink:0;}
+.bar-track{flex:1;height:32px;background:rgba(255,255,255,.05);overflow:hidden;}
+.bar-fill{height:100%;display:flex;align-items:center;padding-left:12px;font-size:11px;font-weight:700;color:var(--black);width:0;transition:width 1.4s cubic-bezier(.16,1,.3,1);}
+
+/* Scale tabs */
+.scale-head{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--orange);margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.scale-head::before{content:'';display:block;width:20px;height:2px;background:var(--orange);}
+.scale-sub{font-size:10px;letter-spacing:.08em;color:rgba(245,237,214,.25);margin-bottom:24px;font-style:italic;}
+.scale-tabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px;}
+.scale-tab{padding:9px 14px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;background:rgba(255,255,255,.05);color:rgba(245,237,214,.35);border:none;cursor:pointer;transition:background .2s,color .2s;flex:1 1 auto;text-align:center;min-width:0;}
+.scale-tab.active{background:var(--orange);color:var(--black);}
+.scale-tab:hover:not(.active){background:rgba(255,255,255,.09);color:var(--cream);}
+.ws-tab{background:rgba(46,125,79,.15)!important;color:rgba(46,200,120,.6)!important;}
+.ws-tab.active{background:var(--green)!important;color:var(--cream)!important;}
+
+.scale-panel{display:none;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:56px;}
+.scale-panel.active{display:grid;}
+.sc-col{padding:20px 16px;background:rgba(255,255,255,.04);border-top:3px solid rgba(255,255,255,.06);transition:background .3s,border-color .3s;position:relative;}
+.sc-col:hover{background:rgba(255,255,255,.08);}
+.sc-col.best{background:rgba(232,113,26,.1);border-top-color:var(--orange);}
+.sc-col.best::before{content:'SWEET SPOT';position:absolute;top:0;right:10px;font-size:7px;font-weight:700;letter-spacing:.15em;background:var(--orange);color:var(--black);padding:3px 6px;}
+.sc-vol{font-size:22px;font-weight:700;color:var(--cream);letter-spacing:-.02em;margin-bottom:3px;}
+.sc-stage{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,237,214,.25);margin-bottom:18px;}
+.sm{margin-bottom:12px;}
+.sm-lbl{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,237,214,.2);margin-bottom:3px;}
+.sm-val{font-size:12px;font-weight:700;color:var(--cream);}
+.sm-val.a{color:var(--orange);}
+.sm-val.g{color:#4ade80;}
+.sm-val.y{color:var(--yellow);}
+
+/* Wholesale extras */
+.ws-note{font-size:11px;line-height:1.9;color:rgba(245,237,214,.5);margin-bottom:28px;padding:18px 20px;background:rgba(255,255,255,.04);border-left:3px solid var(--green);}
+.ws-note strong{color:#4ade80;}
+.ws-sku-row{display:flex;flex-direction:column;gap:3px;margin-bottom:28px;}
+.ws-sku-box{padding:24px 20px;background:rgba(46,125,79,.1);border-top:3px solid var(--green);}
+.ws-sku-name{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,237,214,.3);margin-bottom:10px;}
+.ws-sku-retail{font-size:12px;color:rgba(245,237,214,.3);text-decoration:line-through;margin-bottom:4px;}
+.ws-sku-price{font-size:32px;font-weight:700;color:#4ade80;letter-spacing:-.02em;margin-bottom:4px;}
+.ws-sku-off{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:var(--green);color:var(--cream);display:inline-block;padding:3px 10px;margin-bottom:14px;}
+.ws-sku-sub{font-size:10px;line-height:1.7;color:rgba(245,237,214,.4);}
+.ws-breakdown-box{padding:24px 20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);}
+.ws-bd-label{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--green);margin-bottom:18px;}
+.ws-bd-rows{list-style:none;border-top:1px solid rgba(255,255,255,.06);}
+.ws-bd-rows li{display:flex;justify-content:space-between;padding:9px 0;font-size:10px;color:rgba(245,237,214,.38);border-bottom:1px solid rgba(255,255,255,.04);}
+.ws-bd-rows li .v{color:rgba(245,237,214,.65);}
+.ws-bd-rows li.wsh{color:var(--cream);font-weight:700;border-top:1px solid rgba(255,255,255,.1);padding-top:11px;margin-top:4px;}
+.ws-bd-rows li.wsh .v{color:#4ade80;font-size:13px;}
+
+/* Roadmap */
+.tl-head{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--yellow);margin-bottom:24px;display:flex;align-items:center;gap:12px;}
+.tl-head::before{content:'';display:block;width:20px;height:2px;background:var(--yellow);}
+.tl-wrap{display:grid;grid-template-columns:1fr;gap:3px;margin-bottom:40px;}
+.tl-card{padding:32px 24px;background:rgba(255,255,255,.04);border-left:3px solid rgba(255,255,255,.06);transition:background .3s,border-color .3s;}
+.tl-card:nth-child(1):hover{border-left-color:var(--teal);}
+.tl-card:nth-child(2):hover{border-left-color:var(--orange);}
+.tl-card:nth-child(3):hover{border-left-color:var(--yellow);}
+.tl-year{font-size:44px;font-weight:700;letter-spacing:-.03em;margin-bottom:14px;opacity:.22;transition:opacity .3s;}
+.tl-card:hover .tl-year,.tl-card:active .tl-year{opacity:1;}
+.tl-card:nth-child(1) .tl-year{color:var(--teal);}
+.tl-card:nth-child(2) .tl-year{color:var(--orange);}
+.tl-card:nth-child(3) .tl-year{color:var(--yellow);}
+.tl-text{font-size:11px;line-height:1.9;color:rgba(245,237,214,.45);margin-bottom:16px;}
+.tl-rev{font-size:12px;font-weight:700;color:var(--cream);}
+
+/* ══ FUTURE ══ */
+#future{background:var(--red);padding:72px 24px;border-top:4px solid var(--black);position:relative;overflow:hidden;}
+#future::before{content:'→';position:absolute;right:-10px;bottom:-60px;font-size:clamp(160px,40vw,400px);color:rgba(0,0,0,.07);pointer-events:none;line-height:1;}
+.future-title{font-size:clamp(36px,11vw,100px);font-weight:700;color:var(--cream);letter-spacing:-.03em;line-height:.9;max-width:900px;margin-bottom:36px;}
+.future-title em{font-style:italic;color:var(--yellow);}
+.future-body{font-size:12px;line-height:1.9;color:rgba(245,237,214,.7);margin-bottom:56px;}
+.pipeline-timeline{display:grid;grid-template-columns:1fr;gap:3px;margin-bottom:48px;}
+.pt-card{padding:32px 24px;background:rgba(0,0,0,.15);border-top:3px solid rgba(255,255,255,.12);transition:background .3s;position:relative;overflow:hidden;}
+.pt-card:hover,.pt-card:active{background:rgba(0,0,0,.25);}
+.pt-card.now{border-top-color:var(--yellow);}
+.pt-year{font-size:44px;font-weight:700;color:var(--yellow);letter-spacing:-.03em;margin-bottom:8px;opacity:.28;transition:opacity .3s;}
+.pt-card:hover .pt-year,.pt-card:active .pt-year{opacity:1;}
+.pt-name{font-size:14px;font-weight:700;color:var(--cream);margin-bottom:8px;letter-spacing:.02em;}
+.pt-when{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,237,214,.35);margin-bottom:14px;}
+.pt-desc{font-size:11px;line-height:1.8;color:rgba(245,237,214,.5);}
+.pt-badge{display:inline-block;background:var(--yellow);color:var(--black);font-size:8px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;margin-bottom:14px;}
+.future-cta{font-size:clamp(18px,5.5vw,48px);font-weight:700;font-style:italic;color:var(--yellow);letter-spacing:-.01em;line-height:1.2;max-width:700px;}
+
+/* ══ FOOTER ══ */
+footer{background:var(--navy);border-top:4px solid var(--yellow);padding:32px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:max(32px,env(safe-area-inset-bottom));}
+.footer-brand{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--yellow);}
+.footer-r{font-size:9px;letter-spacing:.12em;color:rgba(245,237,214,.18);text-transform:uppercase;}
+
+/* ══ WIPE ══ */
+.wipe{position:fixed;inset:0;background:var(--navy);z-index:9999;animation:wipeUp 1.1s cubic-bezier(.76,0,.24,1) .1s forwards;pointer-events:none;}
+@keyframes wipeUp{0%{clip-path:inset(0 0 0 0);}100%{clip-path:inset(0 0 100% 0);}}
+
+/* ══════════════════════════════════════════════
+   TABLET: 600px+
+══════════════════════════════════════════════ */
+@media(min-width:600px){
+  nav{padding:0 40px;height:60px;}
+  .nav-logo{font-size:13px;}
+  .hero-left{padding:60px 40px 32px;}
+  .hero-right{padding:0 40px 40px;}
+  .bottle-wrap{gap:28px;}
+  .bottle-svg-container{width:100px;}
+  .bottle-qmark{font-size:52px;}
+  #why{padding:100px 48px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .stats-row .stat-box:last-child{grid-column:1/-1;}
+  #product{padding:100px 48px;}
+  .product-showcase{grid-template-columns:1fr 1fr;}
+  .ingredients-strip{flex-direction:row;align-items:center;padding:32px 48px;}
+  #numbers{padding:100px 48px;}
+  .batch-wrap{grid-template-columns:1fr 1fr;}
+  .tl-wrap{grid-template-columns:1fr 1fr;}
+  .tl-wrap .tl-card:last-child{grid-column:1/-1;}
+  #future{padding:100px 48px;}
+  .pipeline-timeline{grid-template-columns:1fr 1fr;}
+  .pipeline-timeline .pt-card:last-child{grid-column:1/-1;}
+  footer{padding:36px 48px;padding-bottom:max(36px,env(safe-area-inset-bottom));}
+}
+
+/* ══════════════════════════════════════════════
+   DESKTOP: 900px+
+══════════════════════════════════════════════ */
+@media(min-width:900px){
+  body{cursor:none;}
+  nav{padding:0 48px;height:64px;}
+  .nav-links a{font-size:10px;}
+
+  /* Hero goes side-by-side on desktop */
+  #hero{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    flex-direction:unset;
+  }
+  #hero::after{
+    width:52%;height:100%;
+    top:0;bottom:auto;left:auto;right:0;
+    clip-path:polygon(16% 0%,100% 0%,100% 100%,0% 100%);
+  }
+  .hero-left{padding:80px 48px 80px 64px;}
+  .hero-right{padding:80px 48px;justify-content:center;align-items:center;}
+  .bottle-wrap{flex-direction:column;gap:28px;}
+  .bottle-svg-container{width:160px;}
+  .bottle-qmark{
+    font-size:72px;
+    position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    animation:pulseAbs 3s ease-in-out infinite;
+  }
+  .bottle-svg-container{position:relative;}
+  @keyframes pulseAbs{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08);}}
+  .bottle-caption{text-align:center;}
+  .hero-scroll{display:flex;position:absolute;bottom:40px;left:64px;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,237,214,.25);align-items:center;gap:12px;z-index:2;}
+  .hero-scroll::before{content:'';display:block;width:40px;height:1px;background:rgba(245,237,214,.15);}
+
+  #why{padding:120px 64px;}
+  .stats-row{grid-template-columns:repeat(3,1fr);}
+  .stats-row .stat-box:last-child{grid-column:auto;}
+  .stat-box{padding:40px 32px;}
+  #product{padding:120px 64px;}
+  .sku-card{padding:64px 48px;}
+  .ingredients-strip{padding:36px 64px;}
+  #numbers{padding:120px 64px;}
+  .batch-card{padding:48px 40px;}
+  .scale-tab{flex:0 1 auto;}
+  .scale-panel{grid-template-columns:repeat(4,1fr)!important;}
+  .scale-panel > div:last-child{grid-column:auto;}
+  .ws-sku-row{flex-direction:row;}
+  .tl-wrap{grid-template-columns:repeat(3,1fr);}
+  .tl-wrap .tl-card:last-child{grid-column:auto;}
+  .tl-card{padding:40px 32px;}
+  #future{padding:120px 64px;}
+  .pipeline-timeline{grid-template-columns:repeat(3,1fr);}
+  .pipeline-timeline .pt-card:last-child{grid-column:auto;}
+  footer{padding:40px 64px;}
+}
+
+/* ══ CLEAN LABEL STRIP ══ */
+.clean-strip{
+  background:var(--black);
+  padding:28px 24px;
+  display:flex;flex-direction:column;gap:16px;
+  border-top:3px solid var(--black);border-bottom:3px solid var(--black);
+}
+.clean-strip-label{
+  font-size:9px;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--yellow);white-space:nowrap;flex-shrink:0;
+}
+.clean-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.clean-pill{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(245,237,214,.7);
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);
+  padding:6px 14px;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.clean-pill:hover{background:rgba(242,193,46,.15);border-color:var(--yellow);color:var(--yellow);}
+
+/* ══ COST TABLE ══ */
+.cost-table{
+  width:100%;border-collapse:collapse;
+  font-size:11px;
+}
+.cost-table td{
+  padding:9px 0;
+  color:rgba(245,237,214,.4);
+  border-bottom:1px solid rgba(255,255,255,.04);
+  letter-spacing:.02em;
+  vertical-align:middle;
+}
+.cost-table td:first-child{
+  padding-right:12px;
+  line-height:1.4;
+}
+.cost-table td.val{
+  text-align:right;
+  color:rgba(245,237,214,.65);
+  white-space:nowrap;
+  font-weight:700;
+  width:1%;
+}
+.cost-table tr.subtotal td{
+  color:var(--cream);font-weight:700;
+  border-top:1px solid rgba(255,255,255,.12);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  padding:10px 0;
+}
+.cost-table tr.subtotal td.val{color:var(--cream);}
+.cost-table tr.divider td{padding:0;height:4px;border:none;background:transparent;}
+.cost-table tr.profit td{
+  color:var(--yellow);font-weight:700;font-size:12px;
+  border-bottom:none;padding:10px 0 4px;
+}
+.cost-table tr.profit td.val{color:var(--yellow);}
+
+@media(min-width:600px){
+  .clean-strip{flex-direction:row;align-items:center;padding:28px 40px;}
+  .cost-table{font-size:12px;}
+}
+@media(min-width:900px){
+  .clean-strip{padding:32px 64px;}
+  .cost-table{font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div class="wipe"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <div class="nav-logo">The Salsa Project</div>
+  <ul class="nav-links">
+    <li><a href="#hero" class="active">Home</a></li>
+    <li><a href="#why">Why</a></li>
+    <li><a href="#product">Product</a></li>
+    <li><a href="#numbers">Business</a></li>
+    <li><a href="#future">Future</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow reveal"><span></span>Miami · Est. 2026</div>
+    <h1 class="hero-title reveal d1">The Salsa<br><em>Project.</em></h1>
+    <p class="hero-body reveal d2">Two friends. One obsession. A line of sauces built to live on your counter — not hide in the back of your fridge. Small batch. Real ingredients. No shortcuts.</p>
+    <a href="#product" class="hero-cta reveal d3">See the sauces</a>
+  </div>
+  <div class="hero-right reveal d2">
+    <div class="bottle-wrap">
+      <div class="bottle-svg-container">
+        <svg viewBox="0 0 160 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cap -->
+          <rect x="63" y="10" width="34" height="26" rx="7" fill="none" stroke="rgba(245,237,214,0.22)" stroke-width="2.5"/>
+          <line x1="80" y1="10" x2="80" y2="3" stroke="rgba(245,237,214,0.18)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Neck -->
+          <path d="M63 36 L56 72 L104 72 L97 36 Z" fill="none" stroke="rgba(245,237,214,0.22)" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Shoulder left -->
+          <path d="M56 72 Q30 92 27 124" fill="none" stroke="rgba(245,237,214,0.22)" stroke-width="2.5"/>
+          <!-- Shoulder right -->
+          <path d="M104 72 Q130 92 133 124" fill="none" stroke="rgba(245,237,214,0.22)" stroke-width="2.5"/>
+          <!-- Body -->
+          <path d="M27 124 L21 364 Q21 392 50 400 L110 400 Q139 392 139 364 L133 124 Z" fill="none" stroke="rgba(245,237,214,0.22)" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Label zone (dashed) -->
+          <rect x="33" y="152" width="94" height="196" rx="5" fill="none" stroke="rgba(245,237,214,0.09)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <!-- Inner highlight lines -->
+          <path d="M38 124 L35 380" stroke="rgba(245,237,214,0.04)" stroke-width="1"/>
+          <path d="M122 124 L125 380" stroke="rgba(245,237,214,0.04)" stroke-width="1"/>
+        </svg>
+        <div class="bottle-qmark">?</div>
+      </div>
+      <div class="bottle-caption">
+        <strong>Coming Soon</strong>
+        Secret recipe in development.
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll reveal d4">Scroll to explore</div>
+</section>
+
+<div class="color-band"><span style="background:var(--red)"></span><span style="background:var(--orange)"></span><span style="background:var(--yellow)"></span><span style="background:var(--green)"></span><span style="background:var(--teal)"></span><span style="background:var(--navy)"></span></div>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-text">The Salsa Project &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Small Batch &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Miami Made &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Real Ingredients &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Built to Scale &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">The Salsa Project &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Small Batch &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Miami Made &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Real Ingredients &nbsp;✦&nbsp; </span>
+    <span class="marquee-text">Built to Scale &nbsp;✦&nbsp; </span>
+  </div>
+</div>
+
+<!-- WHY -->
+<section id="why">
+  <div class="sec-tag reveal">The gap</div>
+  <h2 class="why-title reveal d1">The gap nobody filled.</h2>
+  <p class="why-body reveal d2">Walk into any major grocery store and you'll find hot sauces, watery salsas, and salad dressings — nothing in between. There's a whole world of thick, squeeze-bottle sauces built for meat, rice, tacos, eggs, meal prep — everything. Universal enough to live on your counter without a second thought. The Salsa Project fills that gap.</p>
+  <div class="stats-row reveal d3">
+    <div class="stat-box">
+      <div class="stat-num" data-target="1" data-prefix="$" data-suffix="B+">$0</div>
+      <div class="stat-label">U.S. sauce market<br>projected $2B by 2032</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="74" data-suffix="%">0%</div>
+      <div class="stat-label">Consumers check ingredient<br>labels before buying</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-raw="1">Zero</div>
+      <div class="stat-label">Clean-label thick squeeze sauces<br>from this region in major retail</div>
+    </div>
+  </div>
+</section>
+
+<div class="color-band"><span style="background:var(--teal)"></span><span style="background:var(--green)"></span><span style="background:var(--yellow)"></span><span style="background:var(--orange)"></span><span style="background:var(--red)"></span><span style="background:var(--navy)"></span></div>
+
+<!-- PRODUCT -->
+<section id="product">
+  <div class="sec-tag reveal" style="border-color:var(--red);color:var(--red);">The sauce</div>
+  <h2 class="product-title reveal d1">The <em>sauce.</em></h2>
+  <p class="product-sub reveal d2">"One ingredient you can't pronounce and we're done."</p>
+  <div class="product-showcase reveal d2">
+    <div class="sku-card">
+      <div class="sku-bg-num">8</div>
+      <div class="sku-label">Starter Size</div>
+      <div class="sku-size">8 oz</div>
+      <div class="sku-price">$10</div>
+      <div class="sku-desc">Perfect for trying, gifting, or keeping one at the office. Small enough to carry. Big enough to share.</div>
+      <div class="sku-tag">Available at Launch</div>
+    </div>
+    <div class="sku-card">
+      <div class="sku-bg-num">16</div>
+      <div class="sku-label">Counter Size</div>
+      <div class="sku-size">16 oz</div>
+      <div class="sku-price">$18</div>
+      <div class="sku-desc">The one that earns a permanent spot on your counter. Enough for the whole week and then some.</div>
+      <div class="sku-tag">Most Popular</div>
+    </div>
+  </div>
+  <p class="product-note reveal">Sold at local farmers markets · select organic cafés · specialty stores</p>
+</section>
+
+<!-- CLEAN LABEL STRIP -->
+<div class="clean-strip reveal">
+  <div class="clean-strip-label">What we stand for →</div>
+  <div class="clean-pills">
+    <div class="clean-pill">100% Organic</div>
+    <div class="clean-pill">Clean Label</div>
+    <div class="clean-pill">No Preservatives</div>
+    <div class="clean-pill">No Artificial Colors</div>
+    <div class="clean-pill">No Fillers</div>
+    <div class="clean-pill">Small Batch</div>
+    <div class="clean-pill">Miami Made</div>
+  </div>
+</div>
+
+<!-- NUMBERS -->
+<section id="numbers">
+  <div class="sec-tag reveal" style="border-color:var(--orange);color:var(--orange);">The business</div>
+  <h2 class="numbers-title reveal d1">The <em>business.</em></h2>
+  <p class="numbers-sub reveal d2">Every cost on the table. Every dollar accounted for.</p>
+
+  <!-- Detailed batch breakdown -->
+  <div class="batch-wrap reveal d2">
+    <!-- 8oz batch -->
+    <div class="batch-card c8">
+      <div class="batch-sku">8oz · Batch of 25 bottles</div>
+      <div class="batch-price-big">$10</div>
+      <div class="batch-per">Retail price per bottle</div>
+      <table class="cost-table">
+        <tr><td colspan="2" style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,237,214,.2);padding-bottom:6px;">Production Costs</td></tr>
+        <tr><td>Raw ingredients</td><td class="val">~$25</td></tr>
+        <tr><td>Glass bottles + lids (×25)</td><td class="val">~$14</td></tr>
+        <tr><td>Labels (×25)</td><td class="val">~$9</td></tr>
+        <tr><td>Commissary kitchen (per-bottle share)</td><td class="val">~$30</td></tr>
+        <tr><td>Misc (gloves, bags, etc.)</td><td class="val">~$4</td></tr>
+        <tr class="subtotal"><td>Total batch cost</td><td class="val">~$82</td></tr>
+        <tr class="divider"><td colspan="2"></td></tr>
+        <tr><td colspan="2" style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,237,214,.2);padding:12px 0 6px;">Revenue (25 bottles × $10)</td></tr>
+        <tr><td>Gross revenue</td><td class="val">$250</td></tr>
+        <tr><td>Cost per bottle</td><td class="val">~$3.25</td></tr>
+        <tr><td>Gross margin</td><td class="val">~68%</td></tr>
+        <tr class="divider"><td colspan="2"></td></tr>
+        <tr class="profit"><td>→ Net profit / batch</td><td class="val">~$168</td></tr>
+        <tr class="profit"><td>→ Break-even at</td><td class="val">~9 bottles</td></tr>
+      </table>
+    </div>
+    <!-- 16oz batch -->
+    <div class="batch-card c16">
+      <div class="batch-sku">16oz · Batch of 25 bottles</div>
+      <div class="batch-price-big">$18</div>
+      <div class="batch-per">Retail price per bottle</div>
+      <table class="cost-table">
+        <tr><td colspan="2" style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,237,214,.2);padding-bottom:6px;">Production Costs</td></tr>
+        <tr><td>Raw ingredients</td><td class="val">~$45</td></tr>
+        <tr><td>Glass bottles + lids (×25)</td><td class="val">~$23</td></tr>
+        <tr><td>Labels (×25)</td><td class="val">~$10</td></tr>
+        <tr><td>Commissary kitchen (per-bottle share)</td><td class="val">~$30</td></tr>
+        <tr><td>Misc (gloves, bags, etc.)</td><td class="val">~$5</td></tr>
+        <tr class="subtotal"><td>Total batch cost</td><td class="val">~$113</td></tr>
+        <tr class="divider"><td colspan="2"></td></tr>
+        <tr><td colspan="2" style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,237,214,.2);padding:12px 0 6px;">Revenue (25 bottles × $18)</td></tr>
+        <tr><td>Gross revenue</td><td class="val">$450</td></tr>
+        <tr><td>Cost per bottle</td><td class="val">~$4.52</td></tr>
+        <tr><td>Gross margin</td><td class="val">~75%</td></tr>
+        <tr class="divider"><td colspan="2"></td></tr>
+        <tr class="profit"><td>→ Net profit / batch</td><td class="val">~$337</td></tr>
+        <tr class="profit"><td>→ Break-even at</td><td class="val">~7 bottles</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Margin bars -->
+  <div class="bar-wrap reveal">
+    <div class="bar-head">Gross margin grows as we scale</div>
+    <div class="bar-rows">
+      <div class="bar-row"><div class="bar-lbl">50 bottles/mo</div><div class="bar-track"><div class="bar-fill" style="background:var(--teal);" data-w="65">65%</div></div></div>
+      <div class="bar-row"><div class="bar-lbl">200 bottles/mo</div><div class="bar-track"><div class="bar-fill" style="background:var(--green);" data-w="74">74%</div></div></div>
+      <div class="bar-row"><div class="bar-lbl">500 bottles/mo</div><div class="bar-track"><div class="bar-fill" style="background:var(--orange);" data-w="82">82%</div></div></div>
+      <div class="bar-row"><div class="bar-lbl">1,000 bottles/mo</div><div class="bar-track"><div class="bar-fill" style="background:var(--yellow);color:var(--black);" data-w="88">88%</div></div></div>
+    </div>
+  </div>
+
+  <!-- 3-tab production scale -->
+  <div class="scale-head reveal">Production scale comparison</div>
+  <div class="scale-sub reveal">Toggle between product mix scenarios — 50 / 200 / 500 / 1,000 bottles per month</div>
+
+  <div class="scale-tabs reveal d1">
+    <button class="scale-tab active" onclick="showTab('t8')">8oz Only</button>
+    <button class="scale-tab" onclick="showTab('t16')">16oz Only</button>
+    <button class="scale-tab" onclick="showTab('t50')">60 / 40 Mix</button>
+    <button class="scale-tab ws-tab" onclick="showTab('tws')">&#127978; Wholesale</button>
+  </div>
+
+  <!-- 8oz Only -->
+  <div class="scale-panel active" id="t8">
+    <div class="sc-col">
+      <div class="sc-vol">50</div><div class="sc-stage">bottles/mo · Launch</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$4.50–5.00</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~63%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$500</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$160</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">200</div><div class="sc-stage">bottles/mo · Growth</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$3.00–3.50</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~68%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$2,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$1,100</div></div>
+    </div>
+    <div class="sc-col best">
+      <div class="sc-vol">500</div><div class="sc-stage">bottles/mo · Scale</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$2.00–2.50</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~78%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$5,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$3,600</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">1,000</div><div class="sc-stage">bottles/mo · Full Scale</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$1.50–2.00</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~85%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$10,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$7,500</div></div>
+    </div>
+  </div>
+
+  <!-- 16oz Only -->
+  <div class="scale-panel" id="t16">
+    <div class="sc-col">
+      <div class="sc-vol">50</div><div class="sc-stage">bottles/mo · Launch</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$5.20–6.00</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~67%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$900</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$280</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">200</div><div class="sc-stage">bottles/mo · Growth</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$3.50–4.20</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~76%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$3,600</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$2,100</div></div>
+    </div>
+    <div class="sc-col best">
+      <div class="sc-vol">500</div><div class="sc-stage">bottles/mo · Scale</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$2.40–3.00</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~84%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$9,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$6,700</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">1,000</div><div class="sc-stage">bottles/mo · Full Scale</div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$1.80–2.40</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~90%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$18,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$14,200</div></div>
+    </div>
+  </div>
+
+  <!-- 50/50 Mix -->
+  <div class="scale-panel" id="t50">
+    <div class="sc-col">
+      <div class="sc-vol">50</div><div class="sc-stage">bottles/mo · Launch</div>
+      <div class="sm"><div class="sm-lbl">Avg Cost / Bottle</div><div class="sm-val">~$4.80–5.50</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~65%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$700</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$220</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">200</div><div class="sc-stage">bottles/mo · Growth</div>
+      <div class="sm"><div class="sm-lbl">Avg Cost / Bottle</div><div class="sm-val">~$3.25–3.85</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~74%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$2,800</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$1,600</div></div>
+    </div>
+    <div class="sc-col best">
+      <div class="sc-vol">500</div><div class="sc-stage">bottles/mo · Scale</div>
+      <div class="sm"><div class="sm-lbl">Avg Cost / Bottle</div><div class="sm-val">~$2.20–2.75</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~82%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$7,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$5,100</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">1,000</div><div class="sc-stage">bottles/mo · Full Scale</div>
+      <div class="sm"><div class="sm-lbl">Avg Cost / Bottle</div><div class="sm-val">~$1.65–2.20</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~88%</div></div>
+      <div class="sm"><div class="sm-lbl">Monthly Revenue</div><div class="sm-val">~$14,000</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Month</div><div class="sm-val g">~$10,900</div></div>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <!-- Wholesale channel -->
+  <div class="scale-panel" id="tws">
+    <div class="sc-col">
+      <div class="sc-vol">50</div><div class="sc-stage">units/order · Intro</div>
+      <div class="sm"><div class="sm-lbl">Wholesale Price (blended)</div><div class="sm-val y">$10.56</div></div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$4.50–5.00</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~53%</div></div>
+      <div class="sm"><div class="sm-lbl">Order Revenue</div><div class="sm-val">~$528</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Order</div><div class="sm-val g">~$103</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">200</div><div class="sc-stage">units/order · Small Account</div>
+      <div class="sm"><div class="sm-lbl">Wholesale Price (blended)</div><div class="sm-val y">$10.56</div></div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$3.00–3.50</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~67%</div></div>
+      <div class="sm"><div class="sm-lbl">Order Revenue</div><div class="sm-val">~$2,112</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Order</div><div class="sm-val g">~$1,040</div></div>
+    </div>
+    <div class="sc-col best">
+      <div class="sc-vol">500</div><div class="sc-stage">units/order · Mid Account</div>
+      <div class="sm"><div class="sm-lbl">Wholesale Price (blended)</div><div class="sm-val y">$10.56</div></div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$2.20–2.80</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~76%</div></div>
+      <div class="sm"><div class="sm-lbl">Order Revenue</div><div class="sm-val">~$5,280</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Order</div><div class="sm-val g">~$3,530</div></div>
+    </div>
+    <div class="sc-col">
+      <div class="sc-vol">1,000</div><div class="sc-stage">units/order · Large Account</div>
+      <div class="sm"><div class="sm-lbl">Wholesale Price (blended)</div><div class="sm-val y">$10.56</div></div>
+      <div class="sm"><div class="sm-lbl">Cost / Bottle</div><div class="sm-val">~$1.80–2.20</div></div>
+      <div class="sm"><div class="sm-lbl">Gross Margin</div><div class="sm-val a">~83%</div></div>
+      <div class="sm"><div class="sm-lbl">Order Revenue</div><div class="sm-val">~$10,560</div></div>
+      <div class="sm"><div class="sm-lbl">Net / Order</div><div class="sm-val g">~$7,380</div></div>
+    </div>
+
+    <!-- Wholesale SKU pricing boxes — full width below the 4 columns -->
+    <div style="grid-column:1/-1;margin-top:4px;">
+      <div class="ws-note">
+        Wholesale pricing is <strong>20% below retail</strong> — standard in specialty food. The store marks up 30–40% for their customers, giving them healthy margin. Our gross margin stays strong, but <strong>net margin after delivery, Net 30 terms, and account management realistically lands at 45–65%</strong> — still profitable, just not the same as selling direct. Minimum order: <strong>24 units (1 case) per SKU</strong>.
+      </div>
+      <div class="ws-sku-row">
+        <div class="ws-sku-box">
+          <div class="ws-sku-name">8 oz bottle</div>
+          <div class="ws-sku-retail">$10.00 retail</div>
+          <div class="ws-sku-price">$8.00</div>
+          <div class="ws-sku-off">–20% wholesale</div>
+          <div class="ws-sku-sub">Store sells at ~$12–13<br>Store margin ~40–60%</div>
+        </div>
+        <div class="ws-sku-box">
+          <div class="ws-sku-name">16 oz bottle</div>
+          <div class="ws-sku-retail">$18.00 retail</div>
+          <div class="ws-sku-price">$14.40</div>
+          <div class="ws-sku-off">–20% wholesale</div>
+          <div class="ws-sku-sub">Store sells at ~$18–20<br>Store margin ~25–40%</div>
+        </div>
+        <div class="ws-breakdown-box" style="flex:2">
+          <div class="ws-bd-label">Your margin at 500 units / month — both channels</div>
+          <ul class="ws-bd-rows">
+            <li><span>Retail avg price (blended)</span><span class="v">$13.20</span></li>
+            <li><span>Wholesale avg price (–20%)</span><span class="v">$10.56</span></li>
+            <li><span>COGS at 500 units</span><span class="v">~$2.50</span></li>
+            <li><span>Retail gross margin</span><span class="v">~82%</span></li>
+            <li><span>Wholesale gross margin</span><span class="v">~72%</span></li>
+            <li class="wsh"><span>Wholesale net (after logistics)</span><span class="v">~60–65%</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-head reveal">The roadmap</div>
+  <div class="tl-wrap reveal d1">
+    <div class="tl-card"><div class="tl-year">2026</div><div class="tl-text">Farmers markets + word of mouth + local cafés. Lock the recipe. Build the audience. Every dollar reinvested.</div><div class="tl-rev">$400–700/mo</div></div>
+    <div class="tl-card"><div class="tl-year">2027</div><div class="tl-text">Online sales. South Florida distribution. Second and third product launches. Brand identity fully locked.</div><div class="tl-rev">$2,000–4,000/mo</div></div>
+    <div class="tl-card"><div class="tl-year">2028</div><div class="tl-text">Own production line. Multi-SKU brand. Regional retail across Florida. The Salsa Project is a name.</div><div class="tl-rev">$5,000–12,000+/mo</div></div>
+  </div>
+  <p style="font-size:9px;letter-spacing:.15em;color:rgba(245,237,214,.12);text-transform:uppercase;" class="reveal">* Conservative projections. All early revenue reinvested. Figures vary by product mix and market conditions.</p>
+</section>
+
+<!-- FUTURE -->
+<section id="future">
+  <div class="sec-tag reveal" style="border-color:var(--yellow);color:var(--yellow);">What's next</div>
+  <h2 class="future-title reveal d1">This is just the<br><em>first sauce.</em></h2>
+  <p class="future-body reveal d2">The green sauce is the foundation — never the whole story. Years one and two are about discipline: perfecting the recipe, building a real customer base, and fixing every detail before scaling. Not a dream. A sequence.</p>
+
+  <!-- Product pipeline with real dates -->
+  <div class="pipeline-timeline reveal d2">
+    <div class="pt-card now">
+      <div class="pt-badge">Launching 2026</div>
+      <div class="pt-year">01</div>
+      <div class="pt-name">The Green Sauce</div>
+      <div class="pt-when">Summer 2026 · Farmers Markets</div>
+      <div class="pt-desc">The one that started it all. Thick, versatile, clean. Goes on everything.</div>
+    </div>
+    <div class="pt-card">
+      <div class="pt-year">02</div>
+      <div class="pt-name">Passion Fruit Hot Sauce</div>
+      <div class="pt-when">Early 2027 · Hopeful Target</div>
+      <div class="pt-desc">Tropical heat. A completely different flavor profile — fruit-forward with a real kick. Already in development.</div>
+    </div>
+    <div class="pt-card">
+      <div class="pt-year">03</div>
+      <div class="pt-name">Miso-Based Sauce</div>
+      <div class="pt-when">Mid 2027 · On Deck</div>
+      <div class="pt-desc">Umami depth, fermented richness. The unexpected one that makes people stop and ask what it is.</div>
+    </div>
+  </div>
+
+  <!-- Hot sauce line callout -->
+  <div style="background:rgba(0,0,0,.2);padding:32px 40px;margin-bottom:64px;" class="reveal d3">
+    <div style="font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--yellow);margin-bottom:16px;">2028 → Full Hot Sauce Line</div>
+    <div style="font-size:14px;font-weight:700;color:var(--cream);line-height:1.7;">Once the brand has legs, a full hot sauce line — multiple SKUs, multiple heat levels, built on the same clean-label, no-compromise standard. The line, not just the sauce.</div>
+  </div>
+
+  <div class="future-cta reveal d4">"Want to follow the journey?<br>We're just getting started."</div>
+</section>
+
+<footer>
+  <div class="footer-brand">The Salsa Project — Miami, FL — 2026</div>
+  <div class="footer-r">La Mata Foods · All rights reserved</div>
+</footer>
+
+<script>
+const cursor=document.getElementById('cursor'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function t(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(t);})();
+
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+const so=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.done){e.target.dataset.done=1;const el=e.target;if(el.dataset.raw)return;const target=parseFloat(el.dataset.target),prefix=el.dataset.prefix||'',suffix=el.dataset.suffix||'';if(!target)return;const dur=1600,t0=performance.now();(function u(now){const p=Math.min((now-t0)/dur,1),ease=1-Math.pow(1-p,3),val=target<10?(ease*target).toFixed(1):Math.round(ease*target);el.textContent=prefix+val+suffix;if(p<1)requestAnimationFrame(u);})(t0);}});},{threshold:.3});
+document.querySelectorAll('.stat-num').forEach(el=>so.observe(el));
+
+const bo=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.done){e.target.dataset.done=1;e.target.style.width=e.target.dataset.w+'%';}});},{threshold:.25});
+document.querySelectorAll('.bar-fill').forEach(el=>bo.observe(el));
+
+const secs=document.querySelectorAll('section[id]'),links=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-120)c=s.id;});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+c));});
+
+// Tab switcher
+function showTab(id){
+  document.querySelectorAll('.scale-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.scale-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  // Re-trigger bar animation for newly visible bars if any
+}
+</script>
+</body>
+</html>
